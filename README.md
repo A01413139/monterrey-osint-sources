@@ -15,7 +15,8 @@ A curated list of official, public information sources about Monterrey, Nuevo Le
 | `url` | Official page. We link only; we never copy or rehost content. |
 | `lat`, `lon` | Approximate marker location (owner's seat, or city center for national sources) |
 | `source_owner` | Institution responsible for the source |
-| `terms_url` | Link to the source's terms of use or license |
+| `terms_url` | Link to the source's terms of use or license. Empty if none was found. |
+| `reuse` | What the source's terms allow for its content: `libre_uso` (open use, usually with credit), `restricted` (for example non-commercial only, or rights reserved) or `unknown` (no clear terms found) |
 | `verified_on` | Date the source and its terms were last reviewed by a person |
 | `status` | `approved` or `needs_review`. Only `approved` sources appear on the map. |
 | `link_status` | Written by `check_links.py`: `ok`, `dead (...)`, `blocked (...)` or `skipped (robots.txt)` |
@@ -48,8 +49,8 @@ A GitHub Action ([`.github/workflows/check-links.yml`](.github/workflows/check-l
 ## Adding a source
 
 1. Confirm it is official or clearly public (government, city, state, university, open data portal).
-2. Find its terms of use or license and put the link in `terms_url`.
-3. Set `verified_on` to today, and set `status` to `approved` only if the terms clearly allow linking and the source follows every rule below. Otherwise use `needs_review`.
+2. Look for its terms of use or license. Put the link in `terms_url` and set `reuse`; if there are no clear terms, use `unknown`.
+3. Set `verified_on` to today. Official public pages that follow every rule below can be `approved`, because we only link to them. Otherwise use `needs_review`.
 
 ## Ethics and legal
 
@@ -61,9 +62,9 @@ These rules apply to everything in this repository:
 4. Respect each site's terms of use and robots.txt. If a site says no scraping, do not scrape it.
 5. The check script only does one simple request per URL, with a delay between requests and a clear User-Agent with the project's GitHub link.
 6. No personal data: no faces, plates, names, phone numbers or addresses of people.
-7. Every source in the CSV needs an owner, a link to its terms or license, and a verified date.
+7. Every source in the CSV needs an owner, a verified date, and a link to its terms or license. If the site publishes no terms, `terms_url` stays empty and `reuse` is `unknown`.
 8. This README keeps this section, and the repository is licensed MIT for code and CC BY 4.0 for data.
-9. If it is not clear that a source is allowed, it is marked `needs_review` and is not shown on the map.
+9. Official public pages can be shown on the map because we only link to them. If it is not clear that a source is official and public, it is marked `needs_review` and is not shown on the map.
 
 ## License
 
