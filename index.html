@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Monterrey OSINT sources</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; }
+    #map { height: 100%; }
+    .info { background: #fff; padding: 8px 12px; border-radius: 6px; box-shadow: 0 1px 4px rgba(0,0,0,.3); font-size: 13px; max-width: 260px; }
+    .info h1 { font-size: 15px; margin: 0 0 4px; }
+    .popup a { word-break: break-all; }
+    .dead { color: #b00020; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/papaparse@5.4.1/papaparse.min.js"></script>
+  <script>
+    const map = L.map('map').setView([25.6866, -100.3161], 12);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }).addTo(map);
+
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const safeUrl = u => /^https?:\/\//i.test(u || '') ? esc(u) : '#';
+
+    const info = L.control({ position: 'topright' });
+    info.onAdd = () => { const d = L.DomUtil.create('div', 'info'); d.id = 'info'; d.innerHTML = '<h1>Monterrey OSINT sources</h1>Loading…'; return d; };
+    info.addTo(map);
+
+    Papa.parse('sources.csv', {
+      download: true, header: true, skipEmptyLines: true,
+      complete: ({ data }) => {
+        // Rule 9: only approved sources go on the map.
+        const approved = data.filter(r => (r.status || '').trim() === 'approved');
+        const markers = [];
+        for (const r of approved) {
+          const lat = parseFloat(r.lat), lon = parseFloat(r.lon);
+          if (!isFinite(lat) || !isFinite(lon)) continue;
+          const dead = (r.link_status || '').startsWith('dead');
+          const html = `<div class="popup">
+            <strong>${esc(r.name)}</strong><br>
+            <em>${esc(r.type)}</em> · ${esc(r.source_owner)}<br>
+            <a href="${safeUrl(r.url)}" target="_blank" rel="noopener">Official page</a>
+            ${r.terms_url ? ` · <a href="${safeUrl(r.terms_url)}" target="_blank" rel="noopener">Terms / license</a>` : ''}<br>
+            Verified: ${esc(r.verified_on)}<br>
+            Link: <span class="${dead ? 'dead' : ''}">${esc(r.link_status || 'not checked')}</span>
+            ${r.notes ? `<br><small>${esc(r.notes)}</small>` : ''}
+          </div>`;
+          markers.push(L.marker([lat, lon], { opacity: dead ? 0.5 : 1 }).bindPopup(html).addTo(map));
+        }
+        const review = data.length - approved.length;
+        document.getElementById('info').innerHTML =
+          `<h1>Monterrey OSINT sources</h1>${markers.length} approved source(s) on the map.<br>
+           ${review} more marked <code>needs_review</code> (not shown).<br>
+           <small>Links only to official pages. <a href="https://github.com/A01413139/monterrey-osint-sources">Repo, data and rules</a></small>`;
+        if (markers.length > 1) map.fitBounds(L.featureGroup(markers).getBounds().pad(0.3));
+      },
+      error: () => { document.getElementById('info').innerHTML = '<h1>Monterrey OSINT sources</h1>Could not load sources.csv'; }
+    });
+  </script>
+</body>
+</html>
