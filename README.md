@@ -39,6 +39,8 @@ It reads each host's `robots.txt` once, skips any URL it disallows, then sends *
 monterrey-osint-sources-linkcheck/1.0 (+https://github.com/A01413139/monterrey-osint-sources)
 ```
 
+A GitHub Action ([`.github/workflows/check-links.yml`](.github/workflows/check-links.yml)) runs the same check every Monday at 13:00 UTC and commits `sources.csv` if any status changed. It can also be run by hand from the Actions tab.
+
 `blocked (403)` means the site refuses automated requests. That is not proof the site is dead, and the source should not be scraped.
 
 `tls_error (...)` means the server answered but sent an incomplete certificate chain that Python could not verify. Browsers usually complete the chain themselves, so the link is not counted as dead; open it in a browser to confirm.
