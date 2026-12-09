@@ -58,7 +58,7 @@
           `<h1>Monterrey OSINT sources</h1>${markers.length} approved source(s) on the map.<br>
            ${review} more marked <code>needs_review</code> (not shown).<br>
            <small>Links only to official pages. <a href="https://github.com/A01413139/monterrey-osint-sources">Repo, data and rules</a></small>`;
-        if (markers.length > 1) map.fitBounds(L.featureGroup(markers).getBounds().pad(0.3));
+        if (markers.length > 1) map.fitBounds(L.featureGroup(markers).getBounds().pad(0.3), { maxZoom: 12 });
       },
       error: () => { document.getElementById('info').innerHTML = '<h1>Monterrey OSINT sources</h1>Could not load sources.csv'; }
     });
