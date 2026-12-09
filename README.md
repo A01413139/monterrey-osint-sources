@@ -41,6 +41,8 @@ monterrey-osint-sources-linkcheck/1.0 (+https://github.com/A01413139/monterrey-o
 
 `blocked (403)` means the site refuses automated requests. That is not proof the site is dead, and the source should not be scraped.
 
+`tls_error (...)` means the server answered but sent an incomplete certificate chain that Python could not verify. Browsers usually complete the chain themselves, so the link is not counted as dead; open it in a browser to confirm.
+
 ## Adding a source
 
 1. Confirm it is official or clearly public (government, city, state, university, open data portal).

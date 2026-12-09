@@ -14,6 +14,7 @@ Usage:
 import argparse
 import csv
 import datetime as dt
+import ssl
 import sys
 import time
 import urllib.error
@@ -39,6 +40,10 @@ def fetch(url):
     except urllib.error.HTTPError as e:
         return e.code, ""
     except urllib.error.URLError as e:  # DNS, TLS, refused...
+        if isinstance(e.reason, ssl.SSLCertVerificationError):
+            # Server answered but its certificate chain is incomplete for Python.
+            # Browsers usually fix this themselves, so this is not a dead link.
+            return "tls", str(e.reason.verify_message)[:80]
         return None, str(e.reason)[:80]
     except Exception as e:  # timeout and anything else
         return None, type(e).__name__
@@ -67,6 +72,8 @@ def robots_for(host_url, cache):
 
 
 def classify(status, error):
+    if status == "tls":
+        return f"tls_error ({error})"
     if status is None:
         return f"dead ({error})"
     if 200 <= status < 400:
